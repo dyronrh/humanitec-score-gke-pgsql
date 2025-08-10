@@ -1,0 +1,22 @@
+apiVersion: humanitec.org/v1b1
+kind: ResourceDefinition
+metadata: { id: network }
+spec:
+  type: network
+  driver: terraform
+  selector: { match: [ { env: dev }, { env: prod } ] }
+  driver_inputs:
+    values:
+      source:
+        type: git
+        url: https://github.com/your-org/infra-modules.git
+        path: modules/network-official
+        ref: main
+      variables:
+        project_id: ${org.vars.gcp_project}
+        region: ${env.vars.gcp_region}
+        name: ${app.id}-${env.id}
+        cidr: "10.20.0.0/20"
+  outputs:
+    network: tf_output.network
+    subnet:  tf_output.subnet

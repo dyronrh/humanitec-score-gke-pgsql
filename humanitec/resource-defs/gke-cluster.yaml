@@ -1,0 +1,24 @@
+apiVersion: humanitec.org/v1b1
+kind: ResourceDefinition
+metadata: { id: gke-cluster }
+spec:
+  type: k8s-cluster
+  driver: terraform
+  selector: { match: [ { env: dev }, { env: prod } ] }
+  driver_inputs:
+    values:
+      source:
+        type: git
+        url: https://github.com/your-org/infra-modules.git
+        path: modules/gke-official
+        ref: main
+      variables:
+        project_id: ${org.vars.gcp_project}
+        region: ${env.vars.gcp_region}
+        name: ${app.id}-${env.id}
+        network_self_link: ${resources.network.outputs.network}
+        subnetwork_self_link: ${resources.network.outputs.subnet}
+  outputs:
+    endpoint: tf_output.endpoint
+    ca_cert: tf_output.ca_certificate
+    name: tf_output.cluster_name

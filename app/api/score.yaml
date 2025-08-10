@@ -1,0 +1,26 @@
+apiVersion: score.dev/v1b1
+metadata:
+  name: api
+service:
+  ports:
+    - port: 80
+      targetPort: 8080
+containers:
+  api:
+    image: .
+    variables:
+      PORT: "8080"
+      NODE_ENV: "production"
+      DB_HOST: ${resources.db.host}
+      DB_PORT: ${resources.db.port}
+      DB_NAME: ${resources.db.name}
+      DB_USER: ${resources.db.username}
+      DB_PASSWORD: ${resources.db.password}
+      DB_SSL: "false"
+      DB_POOL_SIZE: "10"
+    ports:
+      - port: 8080
+resources:
+  db:
+    type: postgres
+    id: main-db
